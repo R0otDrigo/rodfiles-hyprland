@@ -1,0 +1,89 @@
+# ── starship · Aurora ───────────────────────────────────────────
+# Usa colores de la terminal (purple=principal, cyan=rosa…), así sigue la paleta del fondo.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = true
+format = """
+[╭─](bright-black)$os$directory$git_branch$git_status$python$nodejs$rust$golang$java$c$lua$cmd_duration
+[╰─](bright-black)$character"""
+right_format = "$status$time"
+
+[os]
+disabled = false
+style = "bold purple"
+format = "[$symbol]($style) "
+symbols.Arch = "󰣇"
+
+[directory]
+style = "bold purple"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " 󰌾"
+home_symbol = "~"
+
+[git_branch]
+symbol = " "
+style = "bright-purple"
+format = "[on](bright-black) [$symbol$branch]($style) "
+
+[git_status]
+style = "bright-purple"
+format = "([\\[$all_status$ahead_behind\\]]($style) )"
+
+[cmd_duration]
+min_time = 2000
+style = "yellow"
+format = "[took](bright-black) [$duration]($style) "
+
+[character]
+success_symbol = "[❯](bold purple)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold cyan)"
+
+[status]
+disabled = false
+symbol = "✗ "
+style = "red"
+format = "[$symbol$status]($style) "
+
+[time]
+disabled = false
+style = "bright-black"
+format = "[$time]($style)"
+time_format = "%H:%M"
+
+[python]
+symbol = " "
+style = "blue"
+format = "[$symbol$version(\\($virtualenv\\))]($style) "
+
+[nodejs]
+symbol = " "
+style = "green"
+format = "[$symbol$version]($style) "
+
+[rust]
+symbol = " "
+style = "red"
+format = "[$symbol$version]($style) "
+
+[golang]
+symbol = " "
+style = "cyan"
+format = "[$symbol$version]($style) "
+
+[java]
+symbol = " "
+style = "red"
+format = "[$symbol$version]($style) "
+
+[c]
+symbol = " "
+style = "blue"
+format = "[$symbol$version]($style) "
+
+[lua]
+symbol = " "
+style = "blue"
+format = "[$symbol$version]($style) "
