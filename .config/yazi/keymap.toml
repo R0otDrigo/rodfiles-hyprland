@@ -1,0 +1,15 @@
+# Atajos extra (se suman a los de yazi). En yazi: pulsa g y luego la letra.
+[[mgr.prepend_keymap]]
+on   = [ "g", "u" ]
+run  = "cd /run/media/rodx"
+desc = "USB y discos montados"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "w" ]
+run  = "cd ~/Pictures/Wallpapers"
+desc = "Fondos de pantalla"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "s" ]
+run  = "cd ~/Pictures/Screenshots"
+desc = "Capturas"
