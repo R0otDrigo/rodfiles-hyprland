@@ -29,6 +29,7 @@ Singleton {
     property real gpuWatts: 0
     property var cpuHistory: []     // últimos 40 valores (≈ 3 min en segundo plano)
     property var netHistory: []
+    property var camApps: []        // procesos con /dev/video* abierto (lo usa Privacy)
 
     property var _prev: ({})
     onActiveChanged: if (active && !proc.running) proc.running = true
@@ -94,6 +95,8 @@ Singleton {
         } else {
             gpu = 0; gpuWatts = 0
         }
+        const cam = (kv.cam || "").split(",").filter(c => c && c !== "wireplumber")
+        if (cam.join() !== camApps.join()) camApps = [...new Set(cam)]
         cpuHistory = push(cpuHistory, cpu)
         netHistory = push(netHistory, netDown)
     }
@@ -112,6 +115,7 @@ Singleton {
             for b in /sys/class/power_supply/BAT*; do
               echo "power=$(cat $b/power_now 2>/dev/null || echo 0)"; echo "batstatus=$(cat $b/status)"; break
             done
+            echo "cam=$(find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' 2>/dev/null | cut -d/ -f3 | sort -u | xargs -r -I{} cat /proc/{}/comm | tr '\\n' ',')"
             for d in /sys/bus/pci/devices/*; do
               [ "$(cat $d/vendor)" = 0x10de ] && [ "$(cat $d/class | cut -c1-6)" = 0x0300 ] || continue
               s=$(cat $d/power/runtime_status); echo "gpustate=$s"

@@ -1,12 +1,11 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 
 // Qué apps están usando el micrófono o la cámara ahora mismo.
-// Micrófono: flujos de captura de PipeWire (sin contar los medidores de nivel).
-// Cámara: procesos con /dev/video* abierto (Discord, Firefox y la mayoría usan V4L2 directo).
+// Micrófono: flujos de captura de PipeWire; llega por eventos, no consulta nada.
+// Cámara: la mide Sysmon en su lectura de cada 5 s (sin proceso propio).
 Singleton {
     id: root
 
@@ -17,26 +16,13 @@ Singleton {
     readonly property var micApps: uniq(micStreams
         .filter(n => n.properties["stream.monitor"] !== "true")
         .map(n => n.properties["application.name"] || n.name || "?"))
-    property var camApps: []
+    readonly property var camApps: Sysmon.camApps
 
     readonly property bool mic: micApps.length > 0
     readonly property bool cam: camApps.length > 0
 
-    function uniq(a) { return [...new Set(a)] }
-
-    Process {
-        id: camProc
-        command: ["sh", "-c",
-            "find /proc/[0-9]*/fd -maxdepth 1 -lname '/dev/video*' 2>/dev/null | cut -d/ -f3 | sort -u | xargs -r -I{} cat /proc/{}/comm"]
-        stdout: StdioCollector {
-            onStreamFinished: root.camApps = root.uniq(text.split("\n").filter(s => s && s !== "wireplumber"))
-        }
-    }
-    Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: if (!camProc.running) camProc.running = true
+    function uniq(a) {
+        const seen = new Set()
+        return a.filter(x => { const k = x.toLowerCase(); return seen.has(k) ? false : seen.add(k) })
     }
 }
