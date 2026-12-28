@@ -17,16 +17,30 @@ Item {
 
     function go(id) { Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`) }
 
-    // Indicador: el borde delantero va rápido y el trasero lento -> efecto "estirar"
+    // Indicador: posición calculada del layout final (no de los delegados mientras
+    // animan), así nunca persigue un objetivo en movimiento. El borde delantero
+    // va rápido y el trasero lento -> efecto "estirar".
+    readonly property int gapW: 4
+    readonly property real wideW: dot * 1.9
+    property bool forward: true
+    property int prev: 1
+    Component.onCompleted: prev = active
+    // Orden garantizado: primero la dirección, luego los bordes (que disparan las animaciones)
+    function slotX(id) { return (id - 1) * (dot + gapW) }
+    onActiveChanged: {
+        forward = active > prev
+        prev = active
+        indicator.edgeL = slotX(active)
+        indicator.edgeR = slotX(active) + wideW
+    }
+
     Rectangle {
         id: indicator
-        readonly property Item target: rep.count >= root.active ? rep.itemAt(root.active - 1) : null
-        readonly property real targetX: target ? target.x : 0
-        readonly property real targetW: target ? target.width : root.dot
-        property real edgeL: targetX
-        property real edgeR: targetX + targetW
-        Behavior on edgeL { Anim { duration: indicator.targetX < indicator.x ? Theme.normal * 0.7 : Theme.normal * 1.4 } }
-        Behavior on edgeR { Anim { duration: indicator.targetX > indicator.x ? Theme.normal * 0.7 : Theme.normal * 1.4 } }
+        property real edgeL: 0
+        property real edgeR: root.wideW
+        Component.onCompleted: { edgeL = root.slotX(root.active); edgeR = edgeL + root.wideW }
+        Behavior on edgeL { Anim { easing.bezierCurve: Theme.standard; duration: root.forward ? Theme.normal * 1.25 : Theme.normal * 0.7 } }
+        Behavior on edgeR { Anim { easing.bezierCurve: Theme.standard; duration: root.forward ? Theme.normal * 0.7 : Theme.normal * 1.25 } }
         x: edgeL
         width: edgeR - edgeL
         height: root.dot
@@ -36,7 +50,7 @@ Item {
 
     Row {
         id: row
-        spacing: 4
+        spacing: root.gapW
         Repeater {
             id: rep
             model: root.count
@@ -47,9 +61,9 @@ Item {
                 readonly property bool isActive: wsId === root.active
                 readonly property bool occupied: root.ids.includes(wsId)
 
-                width: isActive ? root.dot * 1.9 : root.dot
+                width: isActive ? root.wideW : root.dot
                 height: root.dot
-                Behavior on width { Anim { easing.bezierCurve: Theme.expressive; duration: Theme.slow } }
+                Behavior on width { Anim { easing.bezierCurve: Theme.standard; duration: Theme.normal } }
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.go(wsId)

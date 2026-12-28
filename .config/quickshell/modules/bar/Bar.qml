@@ -72,14 +72,8 @@ PanelWindow {
                 onClicked: Panels.toggleLauncher()
             }
             Workspaces {}
-            StyledText {
-                id: title
-                readonly property string t: Hyprland.activeToplevel?.title ?? ""
-                visible: t.length > 0
-                text: t
-                color: Theme.subtext
-                elide: Text.ElideRight
-                Layout.maximumWidth: Math.max(0, (win.width - island.width) / 2 - 260)
+            ActiveWindow {
+                maxWidth: Math.max(0, (win.width - island.width) / 2 - 260)
                 Layout.rightMargin: 6
             }
         }
@@ -111,6 +105,7 @@ PanelWindow {
             anchors.centerIn: parent
             spacing: 6
 
+            PrivacyDot {}
             Tray {}
             Status {}
             IconButton {

@@ -23,6 +23,8 @@ Singleton {
     readonly property string refresh:     c(0xF0450)
     readonly property string mic:         c(0xF036C)
     readonly property string micOff:      c(0xF036D)
+    readonly property string camera:      c(0xF0567)
+    readonly property string window:      c(0xF08C6)
     readonly property string power:       c(0xF0425)
     readonly property string reboot:      c(0xF0709)
     readonly property string sleep:       c(0xF04B2)
