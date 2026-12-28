@@ -1,0 +1,32 @@
+# yazi · Aurora — usa colores de la terminal, así sigue la paleta del fondo
+[mgr]
+cwd             = { fg = "magenta", bold = true }
+hovered         = { fg = "black", bg = "magenta", bold = true }
+preview_hovered = { underline = true }
+find_keyword    = { fg = "yellow", bold = true }
+find_position   = { fg = "cyan", italic = true }
+marker_selected = { fg = "magenta", bg = "magenta" }
+marker_copied   = { fg = "green", bg = "green" }
+marker_cut      = { fg = "red", bg = "red" }
+tab_active      = { fg = "black", bg = "magenta", bold = true }
+tab_inactive    = { fg = "white", bg = "black" }
+border_symbol   = "│"
+border_style    = { fg = "bright black" }
+
+[mode]
+normal_main = { fg = "black", bg = "magenta", bold = true }
+normal_alt  = { fg = "magenta", bg = "black" }
+select_main = { fg = "black", bg = "lightmagenta", bold = true }
+select_alt  = { fg = "lightmagenta", bg = "black" }
+unset_main  = { fg = "black", bg = "red", bold = true }
+unset_alt   = { fg = "red", bg = "black" }
+
+[status]
+perm_type  = { fg = "magenta" }
+perm_read  = { fg = "yellow" }
+perm_write = { fg = "red" }
+perm_exec  = { fg = "green" }
+perm_sep   = { fg = "bright black" }
+progress_label  = { fg = "white", bold = true }
+progress_normal = { fg = "magenta", bg = "black" }
+progress_error  = { fg = "red", bg = "black" }
