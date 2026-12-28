@@ -4,38 +4,23 @@ import qs.config
 import qs.services
 import qs.components
 
-// Aviso de micrófono / cámara en uso. Al pasar el ratón muestra qué apps los usan.
+// Aviso estático de micrófono (verde) y cámara (rojo) en uso.
+// Al pasar el ratón muestra qué apps los usan.
 Rectangle {
     id: root
-    readonly property bool shown: Privacy.mic || Privacy.cam
     readonly property string apps: [...new Set([...Privacy.micApps, ...Privacy.camApps])].join(", ")
 
-    visible: opacity > 0
-    opacity: shown ? 1 : 0
-    Behavior on opacity { Anim { duration: Theme.fast } }
-
+    visible: Privacy.mic || Privacy.cam
     implicitHeight: 24
-    implicitWidth: row.implicitWidth + 16
-    Layout.preferredWidth: shown ? implicitWidth : 0
-    Behavior on implicitWidth { Anim {} }
+    implicitWidth: row.implicitWidth + 14
     radius: height / 2
-    color: Qt.alpha(Theme.red, 0.16)
-    clip: true
-
-    // Latido suave para que se note sin molestar
-    SequentialAnimation on border.width {
-        running: root.shown
-        loops: Animation.Infinite
-        NumberAnimation { from: 0; to: 1.5; duration: 900; easing.type: Easing.InOutSine }
-        NumberAnimation { from: 1.5; to: 0; duration: 900; easing.type: Easing.InOutSine }
-    }
-    border.color: Qt.alpha(Theme.red, 0.6)
+    color: Theme.surface0
 
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 5
-        StyledText { visible: Privacy.mic; text: Icons.mic; color: Theme.red; font.pixelSize: 14 }
+        spacing: 6
+        StyledText { visible: Privacy.mic; text: Icons.mic; color: Theme.green; font.pixelSize: 14 }
         StyledText { visible: Privacy.cam; text: Icons.camera; color: Theme.red; font.pixelSize: 14 }
         StyledText {
             visible: hover.containsMouse
