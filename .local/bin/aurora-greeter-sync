@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Copia el fondo actual (reducido) y la paleta a la pantalla de inicio.
+# Uso: aurora-greeter-sync /ruta/al/fondo
+dst=/etc/greetd/aurora/theme
+[ -w "$dst" ] || exit 0   # pantalla de inicio no instalada o sin permiso
+img="${1:-$(cat ~/.local/state/aurora/wallpaper 2>/dev/null)}"
+[ -f "$img" ] && magick "$img" -resize '2560x1600^' -quality 90 "$dst/wallpaper.jpg.tmp" && mv "$dst/wallpaper.jpg.tmp" "$dst/wallpaper.jpg"
+[ -f ~/.local/state/aurora/colors.json ] && cp ~/.local/state/aurora/colors.json "$dst/colors.json"
+chmod a+r "$dst"/* 2>/dev/null
+exit 0
