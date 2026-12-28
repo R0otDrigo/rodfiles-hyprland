@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Genera la paleta de colores desde un fondo y la aplica (Aurora, Hyprland, kitty).
+# Uso: aurora-theme /ruta/al/fondo.png
+img="${1:?Falta la imagen}"
+command -v matugen >/dev/null || { notify-send "Aurora" "Instala matugen para que los colores sigan al fondo"; exit 0; }
+mkdir -p ~/.local/state/aurora ~/.config/kitty
+matugen image "$img" --mode dark --prefer darkness --type scheme-tonal-spot >/dev/null 2>~/.local/state/aurora/matugen.log \
+  || notify-send -u critical "Aurora" "matugen falló: mira ~/.local/state/aurora/matugen.log"
+# Pantalla de inicio: mismo fondo y colores
+~/.local/bin/aurora-greeter-sync "$img"
