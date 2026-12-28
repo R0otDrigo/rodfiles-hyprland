@@ -1,6 +1,6 @@
 <div align="center">
 
-# Aurora
+# Ghostshell
 
 **Mi escritorio en Arch Linux: Hyprland con un shell propio hecho en Quickshell.**
 Los colores de todo el sistema salen del fondo de pantalla.
@@ -16,12 +16,12 @@ Los colores de todo el sistema salen del fondo de pantalla.
 
 ## Qué hay aquí
 
-Aurora es el shell que dibuja la barra, la isla de arriba, el launcher, el centro de control, la pantalla de
+Ghostshell es el shell que dibuja la barra, la isla de arriba, el launcher, el centro de control, la pantalla de
 bloqueo y la de inicio de sesión. Está escrito en QML sobre [Quickshell](https://quickshell.outfoxxed.me) y hace
 el trabajo que en otros setups se reparten Waybar, Rofi, swaync, hyprlock y hyprpaper.
 
 Cuando cambias el fondo con <kbd>Super</kbd>+<kbd>W</kbd>, [matugen](https://github.com/InioX/matugen) saca una
-paleta de la imagen y la aplica a Aurora, a los bordes de Hyprland, a kitty, a la pantalla de inicio y, a través
+paleta de la imagen y la aplica a Ghostshell, a los bordes de Hyprland, a kitty, a la pantalla de inicio y, a través
 de los colores de la terminal, a starship, zsh, fzf, yazi y Claude Code.
 
 ## Capturas
@@ -37,7 +37,7 @@ de los colores de la terminal, a starship, zsh, fzf, yazi y Claude Code.
   </tr>
   <tr>
     <td><img src="assets/cc-crop.webp" alt="Centro de control"><br><sub><b>Centro de control</b> · wifi, bluetooth, volumen, brillo, perfil de energía</sub></td>
-    <td><img src="assets/login.webp" alt="Pantalla de inicio"><br><sub><b>Inicio de sesión</b> · greetd + Aurora, con el fondo difuminado</sub></td>
+    <td><img src="assets/login.webp" alt="Pantalla de inicio"><br><sub><b>Inicio de sesión</b> · greetd + Ghostshell, con el fondo difuminado</sub></td>
   </tr>
 </table>
 
@@ -53,7 +53,7 @@ de los colores de la terminal, a starship, zsh, fzf, yazi y Claude Code.
 | Centro de control | Redes wifi con contraseña, dispositivos bluetooth, sliders, no molestar, perfiles de energía, historial de notificaciones |
 | Notificaciones | Servidor propio; aparecen en la isla y se guardan en el centro de control |
 | Bloqueo | Con PAM, fondo difuminado, controles de música y suspensión. hypridle bloquea a los 5 min y suspende a los 15 |
-| Inicio de sesión | greetd con Aurora corriendo en un Hyprland mínimo; desbloquea gnome-keyring al entrar |
+| Inicio de sesión | greetd con Ghostshell corriendo en un Hyprland mínimo; desbloquea gnome-keyring al entrar |
 | Fondo | Transición con fundido y un poco de zoom; las miniaturas salen de `~/Pictures/Wallpapers` |
 
 ## Atajos
@@ -76,7 +76,7 @@ de los colores de la terminal, a starship, zsh, fzf, yazi y Claude Code.
 ## Cómo funcionan los colores
 
 ```
-fondo.png ──► aurora-theme ──► matugen ──┬─► ~/.local/state/aurora/colors.json  → Aurora (se recarga solo)
+fondo.png ──► aurora-theme ──► matugen ──┬─► ~/.local/state/aurora/colors.json  → Ghostshell (se recarga solo)
                                          ├─► ~/.config/hypr/colors.lua          → bordes de ventana
                                          ├─► ~/.config/kitty/colors-aurora.conf → kitty → starship, zsh, fzf, yazi…
                                          └─► /etc/greetd/aurora/theme/          → pantalla de inicio
@@ -87,10 +87,12 @@ el cian de la terminal se ajustan al tono del fondo, así el resaltado de códig
 
 ## Estructura
 
+Por dentro el proyecto empezó llamándose Aurora, y ese nombre sigue en los scripts y las carpetas (`aurora-theme`, `aurora-greeter`…).
+
 ```
 .config/
 ├── hypr/              hyprland.lua, hypridle.conf, colors.lua (generado)
-├── quickshell/        Aurora
+├── quickshell/        Ghostshell
 │   ├── shell.qml      punto de entrada e IPC (qs ipc call …)
 │   ├── config/        tema, iconos, paleta
 │   ├── services/      audio, red, bluetooth, batería, notificaciones, apps, fondo…
