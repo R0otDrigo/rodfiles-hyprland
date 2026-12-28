@@ -1,16 +1,53 @@
 #!/usr/bin/env bash
-# Vuelve a emparejar el Magic Keyboard (después de haberlo usado en Windows).
-# Antes: apaga y enciende el teclado para que entre en modo emparejamiento.
+# Vuelve a emparejar el Magic Keyboard (después de usarlo en Windows).
+# Arch y Windows guardan claves distintas: hay que borrar el emparejamiento viejo
+# y repetirlo con un agente para que BlueZ guarde la clave ("Bonded: yes").
 MAC="68:FE:F7:6F:2B:15"
-echo "Apaga y enciende el teclado (interruptor lateral) y espera…"
-bluetoothctl remove "$MAC" >/dev/null 2>&1
-bluetoothctl --timeout 25 scan on >/dev/null 2>&1 &
-for i in $(seq 25); do
-  bluetoothctl devices | grep -q "$MAC" && break
-  sleep 1
-done
-bluetoothctl devices | grep -q "$MAC" || { echo "No lo encuentro. ¿Está encendido y lejos de Windows/otro equipo?"; exit 1; }
-bluetoothctl pair "$MAC" && bluetoothctl trust "$MAC" && bluetoothctl connect "$MAC" \
-  && { echo "✓ Teclado conectado"; notify-send "Teclado" "Magic Keyboard conectado" 2>/dev/null; } \
-  || echo "Falló: apágalo/enciéndelo y vuelve a ejecutar 'teclado'"
-kill %1 2>/dev/null
+
+bonded() { bluetoothctl info "$MAC" 2>/dev/null | grep -q "Bonded: yes"; }
+found()  { bluetoothctl devices | grep -q "$MAC"; }
+
+echo "1) Apaga el teclado con el interruptor lateral y vuelve a encenderlo."
+read -rp "2) Cuando la luz verde parpadee, pulsa Enter aquí… "
+
+# Una sola sesión de bluetoothctl: el agente vive mientras dura el emparejamiento
+fifo=$(mktemp -u); mkfifo "$fifo"
+bluetoothctl < "$fifo" > /dev/null 2>&1 &
+btpid=$!
+exec 3> "$fifo"; rm -f "$fifo"
+send() { echo "$1" >&3; }
+
+send "power on"
+send "agent NoInputNoOutput"
+send "default-agent"
+send "pairable on"
+send "remove $MAC"
+sleep 2
+send "scan on"
+
+echo "Buscando el teclado…"
+for _ in $(seq 30); do found && break; sleep 1; done
+if ! found; then
+  echo "✗ No lo encuentro. Asegúrate de que esté encendido y de que Windows no esté conectado a él."
+  send "quit"; exec 3>&-; exit 1
+fi
+
+echo "Emparejando…"
+send "pair $MAC"
+for _ in $(seq 20); do bonded && break; sleep 1; done
+send "trust $MAC"
+send "connect $MAC"
+sleep 3
+send "scan off"
+send "pairable off"
+send "quit"
+exec 3>&-
+wait "$btpid" 2>/dev/null
+
+if bonded; then
+  echo "✓ Teclado conectado y guardado"
+  notify-send "Teclado" "Magic Keyboard conectado" 2>/dev/null
+else
+  echo "✗ No se guardó el emparejamiento. Apaga y enciende el teclado y vuelve a ejecutar 'teclado'."
+  exit 1
+fi
