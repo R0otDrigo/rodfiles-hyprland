@@ -56,6 +56,11 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "wallpaper"
+        function set(path: string): void { Wallpaper.set(path) }
+    }
+
+    IpcHandler {
         target: "panel"
         function controlCenter(): void { Panels.dashboard = false; Panels.controlCenter = !Panels.controlCenter }
         function dashboard(): void { Panels.controlCenter = false; Panels.dashboard = !Panels.dashboard }
