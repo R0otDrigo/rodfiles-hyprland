@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Captura de pantalla: "screenshot" = pantalla completa, "screenshot region" = zona elegida.
+# Se guarda en ~/Pictures/Screenshots y se copia al portapapeles.
+dir="$HOME/Pictures/Screenshots"
+mkdir -p "$dir"
+file="$dir/$(date +%Y-%m-%d_%H-%M-%S).png"
+
+if [[ $1 == region ]]; then
+  geom=$(slurp) || exit 0   # Esc cancela
+  grim -g "$geom" "$file" || exit 1
+else
+  grim "$file" || exit 1
+fi
+
+command -v wl-copy >/dev/null && wl-copy < "$file"
+notify-send -i "$file" "Captura guardada" "$(basename "$file") · copiada al portapapeles"
