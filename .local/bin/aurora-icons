@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Crea ~/.local/share/icons/Papirus-Aurora: Papirus-Dark con carpetas de color (por defecto violet)
+# Uso: aurora-icons [violet|pink|magenta|indigo|black|...]
+color="${1:-violet}"
+src=/usr/share/icons/Papirus-Dark
+base=/usr/share/icons/Papirus
+dst=~/.local/share/icons/Papirus-Aurora
+[ -d "$src" ] || { echo "Instala papirus-icon-theme primero"; exit 1; }
+rm -rf "$dst"; mkdir -p "$dst"
+printf '[Icon Theme]\nName=Papirus-Aurora\nComment=Papirus-Dark con carpetas %s\nInherits=Papirus-Dark,Papirus,hicolor\n' "$color" > "$dst/index.theme"
+dirs=""
+for d in "$base"/*/places; do
+  size=$(basename "$(dirname "$d")")
+  out="$dst/$size/places"; mkdir -p "$out"; dirs="$dirs$size/places,"
+  for f in "$d"/folder-"$color"*.svg "$d"/user-"$color"*.svg; do
+    [ -e "$f" ] || continue
+    name=$(basename "$f"); new="${name/-$color/}"
+    ln -sf "$f" "$out/$new"
+  done
+done
+# Declarar los directorios en index.theme
+printf 'Directories=%s\n' "${dirs%,}" >> "$dst/index.theme"
+for s in ${dirs//,/ }; do
+  n=${s%%x*}; [ "$n" = symbolic ] && n=16
+  printf '\n[%s]\nContext=Places\nSize=%s\nType=Fixed\n' "$s" "$n" >> "$dst/index.theme"
+done
+gtk-update-icon-cache -q -f "$dst" 2>/dev/null
+echo "Papirus-Aurora creado con carpetas $color"
