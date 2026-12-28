@@ -12,14 +12,12 @@ read -rp "2) Cuando la luz verde parpadee, pulsa Enter aquí… "
 
 # Una sola sesión de bluetoothctl: el agente vive mientras dura el emparejamiento
 fifo=$(mktemp -u); mkfifo "$fifo"
-bluetoothctl < "$fifo" > /dev/null 2>&1 &
+bluetoothctl --agent=KeyboardDisplay < "$fifo" > /dev/null 2>&1 &
 btpid=$!
 exec 3> "$fifo"; rm -f "$fifo"
 send() { echo "$1" >&3; }
 
 send "power on"
-send "agent NoInputNoOutput"
-send "default-agent"
 send "pairable on"
 send "remove $MAC"
 sleep 2
@@ -33,21 +31,24 @@ if ! found; then
 fi
 
 echo "Emparejando…"
-send "pair $MAC"
-for _ in $(seq 20); do bonded && break; sleep 1; done
+# Orden que funciona con el Magic Keyboard: confiable antes de emparejar, confirmar
+# el código y conectar enseguida (si se tarda, Arch corta y el teclado olvida la clave).
 send "trust $MAC"
-send "connect $MAC"
-sleep 3
+send "pair $MAC"
+sleep 1.5; send "yes"
+sleep 0.7; send "connect $MAC"
+sleep 1;   send "yes"
+for _ in $(seq 10); do bluetoothctl info "$MAC" | grep -q "Connected: yes" && bonded && break; sleep 1; done
 send "scan off"
 send "pairable off"
 send "quit"
 exec 3>&-
 wait "$btpid" 2>/dev/null
 
-if bonded; then
+if bonded && bluetoothctl info "$MAC" | grep -q "Connected: yes"; then
   echo "✓ Teclado conectado y guardado"
   notify-send "Teclado" "Magic Keyboard conectado" 2>/dev/null
 else
-  echo "✗ No se guardó el emparejamiento. Apaga y enciende el teclado y vuelve a ejecutar 'teclado'."
+  echo "✗ No quedó conectado. Apaga y enciende el teclado y vuelve a ejecutar 'teclado'."
   exit 1
 fi
