@@ -4,9 +4,13 @@ import qs.config
 import qs.services
 import qs.components
 
-// Panel de la isla: reloj grande, calendario y música
+// Panel de la isla: reloj grande, calendario, música y consumo de recursos
+ColumnLayout {
+    spacing: 16
+
 RowLayout {
     id: root
+    Layout.fillWidth: true
     spacing: 24
     implicitHeight: Math.max(calCol.implicitHeight, infoCol.implicitHeight)
 
@@ -136,4 +140,9 @@ RowLayout {
             }
         }
     }
+}
+
+    Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.border }
+
+    SysView { Layout.fillWidth: true }
 }

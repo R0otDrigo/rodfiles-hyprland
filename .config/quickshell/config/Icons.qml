@@ -42,6 +42,14 @@ Singleton {
     readonly property string apps:        c(0xF003B)
     readonly property string folder:      c(0xF024B)
     readonly property string image:       c(0xF02E9)
+    readonly property string cpu:         c(0xF035B)
+    readonly property string ram:         c(0xF061A)
+    readonly property string gpu:         c(0xF08AE)
+    readonly property string temp:        c(0xF050F)
+    readonly property string disk:        c(0xF02CA)
+    readonly property string down:        c(0xF01DA)
+    readonly property string up:          c(0xF0552)
+    readonly property string bolt:        c(0xF0241)
 
     function volume(v, muted) {
         if (muted || v <= 0.005) return c(0xF0581)
