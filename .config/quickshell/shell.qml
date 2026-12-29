@@ -61,6 +61,13 @@ ShellRoot {
     }
 
     IpcHandler {
+        target: "battery"
+        function cycleCharge(): void { Battery.cycleCharge() }
+        function setCharge(mode: string): void { Battery.setCharge(mode) }
+        function chargeMode(): string { return Battery.chargeMode }
+    }
+
+    IpcHandler {
         target: "panel"
         function controlCenter(): void { Panels.dashboard = false; Panels.controlCenter = !Panels.controlCenter }
         function dashboard(): void { Panels.controlCenter = false; Panels.dashboard = !Panels.dashboard }

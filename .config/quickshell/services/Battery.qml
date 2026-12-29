@@ -70,6 +70,7 @@ Singleton {
         setCharge(order[(order.indexOf(chargeMode) + 1) % order.length])
     }
     function setCharge(m) {
+        if (!chargeModes.includes(m)) return
         writer.command = ["sh", "-c", `echo ${m} > ${chargePath}`]
         writer.running = true
     }
