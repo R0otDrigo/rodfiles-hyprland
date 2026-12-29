@@ -56,6 +56,7 @@ local fileManager = "kitty --class yazi yazi"  -- gestor de archivos en la termi
 --
 hl.on("hyprland.start", function ()
   hl.exec_cmd("qs")
+  hl.exec_cmd("udiskie")   -- monta los USB al conectarlos (~/.config/udiskie/config.yml)
 end)
 
 -- hl.on("hyprland.start", function () 

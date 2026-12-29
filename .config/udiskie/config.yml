@@ -1,0 +1,7 @@
+# Monta los USB solos al conectarlos y avisa con una notificación.
+# Quedan en /run/media/rodx/<nombre>  (en yazi: g u)
+program_options:
+  automount: true
+  notify: true
+  tray: false
+  file_manager: kitty -e yazi
