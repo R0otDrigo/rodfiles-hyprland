@@ -66,6 +66,12 @@ MouseArea {
                     NumberAnimation { to: 1; duration: 600 }
                 }
             }
+            Icon {
+                visible: Battery.conserving
+                text: Icons.batteryHeart
+                color: Panels.controlCenter ? Theme.crust : Theme.green
+                font.pixelSize: 13
+            }
             StyledText {
                 text: Battery.percent + "%"
                 color: root.fg

@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.UPower
 
 // Batería + avisos al 20 %, 10 % y 5 %
@@ -51,6 +52,43 @@ Singleton {
         if (onAc) return "Conectada"
         const t = fmtTime(dev.timeToEmpty)
         return t ? `${t} restantes` : "Descargando"
+    }
+
+    // ---- Modo de carga (Lenovo: Long_Life = conservación ~80 %) ----
+    // Se escribe sin sudo gracias a /etc/udev/rules.d/90-battery-charge.rules
+    readonly property string chargePath: "/sys/class/power_supply/BAT0/charge_types"
+    property string chargeMode: ""          // "Long_Life" | "Standard" | "Fast"
+    property var chargeModes: []
+    readonly property bool conserving: chargeMode === "Long_Life"
+
+    function chargeName(m) {
+        return m === "Long_Life" ? "Conservar (80 %)" : m === "Fast" ? "Carga rápida" : m === "Standard" ? "Normal" : "—"
+    }
+    function cycleCharge() {
+        const order = ["Long_Life", "Standard", "Fast"].filter(m => chargeModes.includes(m))
+        if (!order.length) return
+        setCharge(order[(order.indexOf(chargeMode) + 1) % order.length])
+    }
+    function setCharge(m) {
+        writer.command = ["sh", "-c", `echo ${m} > ${chargePath}`]
+        writer.running = true
+    }
+
+    FileView {
+        id: chargeFile
+        path: root.chargePath
+        onLoaded: {
+            const t = text().trim()
+            root.chargeModes = t.replace(/[\[\]]/g, "").split(/\s+/)
+            root.chargeMode = (t.match(/\[(\w+)\]/) || [])[1] || ""
+        }
+    }
+    Process {
+        id: writer
+        onExited: (code) => {
+            chargeFile.reload()
+            if (code !== 0) Notifs.alert("Modo de carga", "Sin permiso para cambiarlo: falta la regla udev.", false)
+        }
     }
 
     // ---- Avisos ----

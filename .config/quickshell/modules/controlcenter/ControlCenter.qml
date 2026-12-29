@@ -91,6 +91,16 @@ Item {
                     active: Battery.profile !== "balanced"
                     onToggled: Battery.cycleProfile()
                 }
+                Tile {
+                    visible: Battery.chargeModes.length > 1
+                    Layout.fillWidth: true
+                    Layout.columnSpan: 2
+                    icon: Battery.conserving ? Icons.batteryHeart : Battery.chargeMode === "Fast" ? Icons.bolt : Icons.batteryCharge
+                    title: "Carga de batería"
+                    subtitle: Battery.chargeName(Battery.chargeMode)
+                    active: Battery.conserving
+                    onToggled: Battery.cycleCharge()
+                }
             }
 
             // Lista desplegable de WiFi o Bluetooth
