@@ -70,8 +70,9 @@ Singleton {
         setCharge(order[(order.indexOf(chargeMode) + 1) % order.length])
     }
     function setCharge(m) {
-        if (!chargeModes.includes(m)) return
-        writer.command = ["sh", "-c", `echo ${m} > ${chargePath}`]
+        if (["Long_Life", "Standard", "Fast"].indexOf(m) < 0) return
+        // El modo va como argumento, nunca dentro del texto del comando
+        writer.command = ["sh", "-c", 'printf "%s" "$1" > "$2"', "sh", m, chargePath]
         writer.running = true
     }
 
